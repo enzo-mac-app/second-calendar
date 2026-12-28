@@ -19,4 +19,13 @@ enum AppConfig {
     }
 
     static var isBundled: Bool { Bundle.main.bundleURL.pathExtension == "app" }
+
+    /// Where the subscriptions are kept. SECONDCAL_DATA_DIR points a test build somewhere else.
+    static var dataFolder: URL? {
+        if let path = ProcessInfo.processInfo.environment["SECONDCAL_DATA_DIR"], !path.isEmpty {
+            return URL(fileURLWithPath: path, isDirectory: true)
+        }
+        return FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("SecondCalendar", isDirectory: true)
+    }
 }

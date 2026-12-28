@@ -9,6 +9,13 @@ public enum MonthGrid {
         return (0..<42).map { start.adding(days: $0) }
     }
 
+    /// Only the weeks the month touches: 28, 35 or 42 days.
+    public static func wholeWeeks(year: Int, month: Int, firstWeekday: Int) -> [YMD] {
+        let lead = (YMD(year, month, 1).weekday - firstWeekday + 7) % 7
+        let weeks = (lead + YMD.daysInMonth(year: year, month: month) + 6) / 7
+        return Array(days(year: year, month: month, firstWeekday: firstWeekday).prefix(weeks * 7))
+    }
+
     /// Weekday numbers (1 = Sunday) in display order.
     public static func weekdayOrder(firstWeekday: Int) -> [Int] {
         (0..<7).map { (firstWeekday - 1 + $0) % 7 + 1 }

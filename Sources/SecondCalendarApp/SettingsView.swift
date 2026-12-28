@@ -34,6 +34,7 @@ struct SettingsView: View {
             Picker("", selection: $tab) {
                 Text(settings.t("general")).tag(0)
                 Text(settings.t("calendars")).tag(1)
+                Text(settings.t("tab_subscriptions")).tag(3)
                 Text(settings.t("colleagues")).tag(2)
             }
             .pickerStyle(.segmented)
@@ -44,6 +45,7 @@ struct SettingsView: View {
                 switch tab {
                 case 1: CalendarsSettings()
                 case 2: ColleaguesSettings()
+                case 3: SubscriptionsSettings()
                 default: GeneralSettings()
                 }
             }
@@ -84,6 +86,10 @@ private struct GeneralSettings: View {
                 Text(t("primary_hint")).font(.caption).foregroundStyle(.secondary)
                 Toggle(t("show_lunar"), isOn: $settings.showLunar)
                     .disabled(settings.primaryRegion != .cn)
+                Picker(t("appearance"), selection: $settings.appearance) {
+                    ForEach(Appearance.allCases) { Text(t("appearance_\($0.rawValue)")).tag($0) }
+                }
+                .pickerStyle(.segmented)
             }
             Section(t("overlay")) {
                 ForEach(Region.allCases.filter { $0 != settings.primaryRegion }) { r in
@@ -219,6 +225,67 @@ private struct CalendarsSettings: View {
         }
         .formStyle(.grouped)
         .frame(height: 460)
+    }
+}
+
+private struct SubscriptionsSettings: View {
+    @ObservedObject private var settings = AppSettings.shared
+    @ObservedObject private var model = SubscriptionsModel.shared
+    @State private var isUpdating = false
+    @State private var failed = false
+
+    private var lang: AppLanguage { settings.language }
+    private func t(_ key: String) -> String { settings.t(key) }
+
+    var body: some View {
+        Form {
+            Section {
+                Picker(t("main_currency"), selection: $settings.currency) {
+                    ForEach(Currency.all) { Text("\($0.code)  \($0.name(lang))").tag($0.code) }
+                }
+                Text(t("main_currency_hint")).font(.caption).foregroundStyle(.secondary)
+                Toggle(t("bills_on_calendar"), isOn: $settings.billsOnCalendar)
+            }
+            Section {
+                Picker(t("default_reminder"), selection: $settings.defaultReminder) {
+                    Text(t("remind_never")).tag(Int?.none)
+                    ForEach([0, 1, 2, 3, 7], id: \.self) { Text(Fmt.reminder($0, lang)).tag(Int?.some($0)) }
+                }
+                Text(t("reminder_hint")).font(.caption).foregroundStyle(.secondary)
+            }
+            Section(t("rates")) {
+                LabeledContent(String(format: t("rates_from"), model.rates.date)) {
+                    Button(isUpdating ? t("updating") : t("update_now"), action: update).disabled(isUpdating)
+                }
+                if failed { Text(t("rates_failed")).font(.caption).foregroundStyle(.red) }
+                Text(t("rates_hint")).font(.caption).foregroundStyle(.secondary)
+            }
+            Section(t("subs_file")) {
+                LabeledContent(t("subs_file_hint")) { Button(t("show_in_finder"), action: reveal) }
+            }
+        }
+        .formStyle(.grouped)
+        .frame(height: 500)
+        .onChange(of: settings.currency) { Task { await model.refreshRates() } }
+    }
+
+    private func update() {
+        isUpdating = true
+        Task { @MainActor in
+            failed = await !model.refreshRates(force: true)
+            isUpdating = false
+        }
+    }
+
+    private func reveal() {
+        guard let file = model.file else { return }
+        if FileManager.default.fileExists(atPath: file.path) {
+            NSWorkspace.shared.activateFileViewerSelecting([file])
+        } else {
+            let folder = file.deletingLastPathComponent()
+            try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            NSWorkspace.shared.open(folder)
+        }
     }
 }
 

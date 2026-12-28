@@ -55,6 +55,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         MainActor.assumeIsolated {
             if Snapshot.runIfRequested() { return }
             NSApp.setActivationPolicy(.accessory)
+            NSApp.appearance = AppSettings.shared.appearance.nsAppearance
+            PageFlipRenderer.prepare()
             if Reminders.available { UNUserNotificationCenter.current().delegate = self }
             _ = Clock.shared
             // First run from /Applications: open at login by default (Settings → General to turn off).

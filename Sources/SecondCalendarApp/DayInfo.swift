@@ -3,7 +3,10 @@ import CalendarCore
 
 /// What one grid cell shows.
 struct DayInfo {
+    /// Lunar date or, without lunar dates, the holiday's name.
     var subtitle = ""
+    /// Every day has a (short) lunar label.
+    var isLunar = false
     /// Festival, solar term or holiday name (drawn in the holiday colour).
     var subtitleIsSpecial = false
     /// A day off on the main calendar (holiday, or a weekend that isn't a make-up workday).
@@ -23,6 +26,7 @@ enum DayInfoBuilder {
         let observance = marks.first { $0.kind == .observance }
 
         var info = DayInfo()
+        info.isLunar = settings.lunarVisible
         if settings.lunarVisible {
             let lunar = LunarCache.shared.day(day)
             info.subtitle = lunar.cellLabel

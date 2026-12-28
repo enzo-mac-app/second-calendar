@@ -10,7 +10,15 @@ final class EventsModel: ObservableObject {
     let store = EKEventStore()
     @Published private(set) var status: EKAuthorizationStatus = EKEventStore.authorizationStatus(for: .event)
     /// Bumped whenever the calendar database changes, so views re-read.
-    @Published private(set) var revision = 0
+    @Published private(set) var revision = 0 {
+        didSet {
+            eventsByDay = [:]
+            daysByRange = [:]
+        }
+    }
+    /// The drop-down asks for the same days again and again while a page turns.
+    private var eventsByDay: [String: [EKEvent]] = [:]
+    private var daysByRange: [String: Set<YMD>] = [:]
 
     private init() {
         NotificationCenter.default.addObserver(forName: .EKEventStoreChanged, object: store, queue: .main) { _ in
@@ -57,20 +65,26 @@ final class EventsModel: ObservableObject {
     }
 
     func events(on day: YMD, hidden: Set<String>) -> [EKEvent] {
+        let key = "\(day) \(TimeZone.current.identifier) \(hidden.sorted())"
+        if let known = eventsByDay[key] { return known }
         guard hasAccess, let cals = visibleCalendars(hidden: hidden) else { return [] }
         let start = day.start()
         let end = day.adding(days: 1).start()
         let predicate = store.predicateForEvents(withStart: start, end: end, calendars: cals)
-        return store.events(matching: predicate).sorted {
+        let found = store.events(matching: predicate).sorted {
             if $0.isAllDay != $1.isAllDay { return $0.isAllDay }
             return $0.startDate < $1.startDate
         }
+        eventsByDay[key] = found
+        return found
     }
 
     /// Which of `days` have at least one event (one query for the whole grid).
     func daysWithEvents(_ days: [YMD], hidden: Set<String>) -> Set<YMD> {
-        guard hasAccess, let first = days.first, let last = days.last,
-              let cals = visibleCalendars(hidden: hidden) else { return [] }
+        guard hasAccess, let first = days.first, let last = days.last else { return [] }
+        let key = "\(first) \(last) \(TimeZone.current.identifier) \(hidden.sorted())"
+        if let known = daysByRange[key] { return known }
+        guard let cals = visibleCalendars(hidden: hidden) else { return [] }
         let predicate = store.predicateForEvents(withStart: first.start(), end: last.adding(days: 1).start(), calendars: cals)
         var out = Set<YMD>()
         for event in store.events(matching: predicate) {
@@ -84,6 +98,7 @@ final class EventsModel: ObservableObject {
                 guardCount += 1
             }
         }
+        daysByRange[key] = out
         return out
     }
 

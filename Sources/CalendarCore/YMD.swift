@@ -1,6 +1,7 @@
 import Foundation
 
 /// A calendar day with no time and no time zone. All holiday and lunar maths works on these.
+/// Saved as "2026-11-23".
 public struct YMD: Hashable, Comparable, Codable, Sendable, CustomStringConvertible {
     public let year: Int
     public let month: Int
@@ -25,6 +26,19 @@ public struct YMD: Hashable, Comparable, Codable, Sendable, CustomStringConverti
         let parts = iso.split(whereSeparator: { $0 == "-" || $0 == "/" }).compactMap { Int($0) }
         guard parts.count == 3, (1...12).contains(parts[1]), (1...31).contains(parts[2]) else { return nil }
         self.init(parts[0], parts[1], parts[2])
+    }
+
+    public init(from decoder: Decoder) throws {
+        let text = try decoder.singleValueContainer().decode(String.self)
+        guard let day = YMD(iso: text), day.day <= YMD.daysInMonth(year: day.year, month: day.month) else {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "not a date: \(text)"))
+        }
+        self = day
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(description)
     }
 
     public var description: String { String(format: "%04d-%02d-%02d", year, month, day) }
@@ -72,6 +86,12 @@ public struct YMD: Hashable, Comparable, Codable, Sendable, CustomStringConverti
     public static func daysInMonth(year: Int, month: Int) -> Int {
         let d = YMD(year, month, 1).utcNoon
         return YMD.utc.range(of: .day, in: .month, for: d)!.count
+    }
+
+    /// The same day `months` later, or the last day of that month if it is shorter.
+    public func adding(months: Int) -> YMD {
+        let first = month(offset: months)
+        return YMD(first.year, first.month, min(day, YMD.daysInMonth(year: first.year, month: first.month)))
     }
 
     /// The first day of the month `offset` months away.
