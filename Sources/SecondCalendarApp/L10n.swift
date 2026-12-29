@@ -104,6 +104,8 @@ enum L10n {
 
         // Settings
         "appearance": ("外观", "Appearance", "外観"),
+        "switch_light": ("切换到浅色模式", "Switch to Light Mode", "ライトモードに切り替える"),
+        "switch_dark": ("切换到深色模式", "Switch to Dark Mode", "ダークモードに切り替える"),
         "appearance_system": ("跟随系统", "System", "システム"),
         "appearance_light": ("浅色", "Light", "ライト"),
         "appearance_dark": ("深色", "Dark", "ダーク"),

@@ -83,6 +83,7 @@ struct PopoverView: View {
             .frame(width: PopoverLayout.width)
             .background(Theme.surface)
             .animation(.snappy(duration: 0.28), value: isEditing)
+            .onChange(of: colorScheme) { turner.finish() }
             .onChange(of: subscriptions.all) { old, now in
                 guard let day = highlighted else { return }
                 // Nothing left on that day, or the change was on another one: back to the whole month, where it shows.
@@ -146,15 +147,31 @@ struct PopoverView: View {
 
     private var topBar: some View {
         ZStack {
-            HStack {
+            HStack(spacing: 6) {
                 moreMenu
+                appearanceButton
                 Spacer()
                 RoundButton(systemName: "plus", solid: true, help: t(tab == .calendar ? "new_event" : "add_subscription"), action: add)
             }
             SegmentedPill(options: [(PopoverTab.calendar, t("tab_calendar")), (.subscriptions, t("tab_subscriptions"))],
-                          selection: Binding(get: { tab }, set: show))
+                          selection: Binding(get: { tab }, set: show), fontSize: 12)
         }
         .padding(.horizontal, PopoverLayout.margin - 2)
+    }
+
+    private var appearanceButton: some View {
+        // Use the effective scheme so the first click also works in System mode.
+        let dark = colorScheme == .dark
+        return RoundButton(systemName: dark ? "sun.max" : "moon",
+                           help: t(dark ? "switch_light" : "switch_dark")) {
+            settings.appearance = dark ? .light : .dark
+        }
+        .contextMenu {
+            Picker(t("appearance"), selection: $settings.appearance) {
+                ForEach(Appearance.allCases) { Text(t("appearance_\($0.rawValue)")).tag($0) }
+            }
+            .pickerStyle(.inline)
+        }
     }
 
     @ViewBuilder

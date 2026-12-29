@@ -29,7 +29,7 @@ colleagues' working hours and what your subscriptions cost.
   - Weekly, monthly, quarterly, half-yearly or yearly. Prices in 20 currencies, added up in yours at the day's exchange rate.
   - A reminder at 10 am, on the day or up to a week before. Stop a subscription to keep its history, or delete it.
   - Charges also appear on the first tab, under the day's events (can be turned off).
-- **A paper calendar.** Pages curl up and turn over the rings (or simply change, if Reduce Motion is on). Light, dark, or whatever the system uses.
+- **A paper calendar.** Pages curl up and turn over the rings (or simply change, if Reduce Motion is on). Click the sun or moon to switch between light and dark. Right-click it to follow the system appearance.
 - Holiday data updates itself every few days; you can also update it in Settings.
 
 ## Privacy
@@ -87,7 +87,7 @@ Second Calendar 是一个免费、开源的 Mac 菜单栏日历：农历、节�
 - 读 macOS「日历」里的所有账号（iCloud、Google、Outlook 等），识别会议链接，一键加入；可以快速新建日程。
 - 调休前一天晚上 8 点提醒「明天要上班」。
 - 订阅管理：这个月还要扣多少钱，哪天扣哪一笔，都贴在日历上；翻一页就是下个月的总额。内置 100 多种服务，也可以自己加，填上网址就会去那里取图标；20 种货币按当天汇率折算；扣款前可以提醒。
-- 线圈日历：换月份时纸页会卷起来翻过去；浅色、深色都有。
+- 线圈日历：换月份时纸页会卷起来翻过去；点左上角的太阳或月亮切换浅色和深色，右键可选「跟随系统」。
 - 隐私：日程和订阅都不出你的 Mac。匿名使用统计每天最多一次，只有版本、语言、主日历国家等，可在「设置 → 通用」关掉。
 
 ## 日本語
@@ -98,6 +98,7 @@ Second Calendar は無料・オープンソースの Mac メニューバーカ�
 - ダウンロード：[enzomac.app/secondcalendar](https://enzomac.app/secondcalendar/ja/?ref=github-readme)（署名・公証済み DMG、Apple シリコン、macOS 14 以降、自動アップデート）
 - メニューバーに日付・曜日・時刻を表示。
 - 同僚の都市の現地時刻と勤務中かどうか、現地の祝日を表示。
+- 左上の太陽または月をクリックするとライトとダークを切り替えられます。右クリックでシステムの設定にも合わせられます。
 - macOS の「カレンダー」の予定を表示し、会議リンクからすぐ参加。
 - サブスク管理：今月あといくら支払うか、どの日に何が引き落とされるかをカレンダーに表示。100 以上のサービスを内蔵（ほかのサービスもサイトを入力すればアイコンを取得）、20 通貨をその日の為替で合計、支払い前のお知らせも。予定もサブスクも Mac の外には出ません。
 - 匿名の使用統計は 1 日最大 1 回で、「設定 → 一般」でオフにできます。
